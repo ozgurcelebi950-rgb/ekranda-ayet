@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape><gradient android:angle="225" android:startColor="#05070B" android:centerColor="#1B2430" android:endColor="#485462" /></shape>
+    </item>
+    <item android:top="110dp" android:left="-120dp" android:right="130dp" android:bottom="400dp">
+        <shape android:shape="oval"><solid android:color="#3BC7BFA0" /></shape>
+    </item>
+    <item android:top="430dp" android:left="120dp" android:right="-120dp" android:bottom="70dp">
+        <shape android:shape="oval"><solid android:color="#33779CB8" /></shape>
+    </item>
+</layer-list>
