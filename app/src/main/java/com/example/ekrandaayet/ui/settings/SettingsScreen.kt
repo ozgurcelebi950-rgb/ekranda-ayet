@@ -197,12 +197,12 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "2 Saatte Bir Otomatik Güncelleme",
+                            text = "Saatte Bir Otomatik Güncelleme",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp
                         )
                         Text(
-                            text = "Kilit ekranını her 2 saatte bir otomatik günceller (Gece 00:00 - Sabah 08:00 arası duraklar).",
+                            text = "Kilit ekranını her saat otomatik günceller (Gece 00:00 - Sabah 08:00 arası duraklar).",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                         )

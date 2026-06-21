@@ -352,7 +352,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setAutoUpdate(enabled: Boolean) {
         viewModelScope.launch {
             userPreferences.setAutoUpdate(enabled)
-            val msg = if (enabled) "2 saatte bir otomatik güncelleme açıldı." else "Otomatik güncelleme kapatıldı."
+            val msg = if (enabled) "Saatte bir otomatik güncelleme açıldı." else "Otomatik güncelleme kapatıldı."
             _uiEvent.emit(msg)
         }
     }

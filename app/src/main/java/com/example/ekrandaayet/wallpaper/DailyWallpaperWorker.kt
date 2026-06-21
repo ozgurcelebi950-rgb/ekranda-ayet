@@ -39,11 +39,20 @@ class DailyWallpaperWorker(
                 currentWallpaperId != lastAppliedWallpaperId
 
             if (userChangedLockWallpaper) {
-                Log.d("DailyWallpaperWorker", "Kullanici kilit ekrani arka planini degistirmis. Yeni arka plan kaydedilip siradaki ayet uygulanacak.")
+                Log.d("DailyWallpaperWorker", "Kullanici kilit ekrani arka planini degistirmis. Yeni arka plan kaydedilmeye calisiliyor.")
                 val saved = helper.readAndSaveCurrentWallpaper()
                 if (!saved) {
-                    Log.w("DailyWallpaperWorker", "Yeni arka plan okunamadi. Kullanici arka planini bozmamak icin ayet gecisi atlandi.")
-                    return Result.success()
+                    Log.w(
+                        "DailyWallpaperWorker",
+                        "Yeni arka plan okunamadi. Ayet gecisi, uygulamanin kayitli arka planiyla surdurulecek."
+                    )
+                    if (!preferences.wallpaperReadWarningShownFlow.first() &&
+                        WallpaperNotificationHelper(applicationContext).showWallpaperReadWarning()
+                    ) {
+                        preferences.setWallpaperReadWarningShown(true)
+                    }
+                } else {
+                    preferences.setWallpaperReadWarningShown(false)
                 }
             }
 

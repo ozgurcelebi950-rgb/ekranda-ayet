@@ -21,6 +21,7 @@ class UserPreferences(private val context: Context) {
         private val KEY_CURRENT_VERSE_ID = intPreferencesKey("current_verse_id")
         private val KEY_LAST_APPLIED_WALLPAPER_ID = intPreferencesKey("last_applied_wallpaper_id")
         private val KEY_CACHED_WALLPAPER_ID = intPreferencesKey("cached_wallpaper_id")
+        private val KEY_WALLPAPER_READ_WARNING_SHOWN = booleanPreferencesKey("wallpaper_read_warning_shown")
     }
 
     // Default values: auto update = true, show arabic = true, bg index = 1, theme = "system", onboarding = false
@@ -58,6 +59,10 @@ class UserPreferences(private val context: Context) {
 
     val cachedWallpaperIdFlow: Flow<Int> = context.dataStore.data.map { preferences ->
         preferences[KEY_CACHED_WALLPAPER_ID] ?: -1
+    }
+
+    val wallpaperReadWarningShownFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_WALLPAPER_READ_WARNING_SHOWN] ?: false
     }
 
     suspend fun setAutoUpdate(enabled: Boolean) {
@@ -111,6 +116,12 @@ class UserPreferences(private val context: Context) {
     suspend fun setCachedWallpaperId(id: Int) {
         context.dataStore.edit { preferences ->
             preferences[KEY_CACHED_WALLPAPER_ID] = id
+        }
+    }
+
+    suspend fun setWallpaperReadWarningShown(shown: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_WALLPAPER_READ_WARNING_SHOWN] = shown
         }
     }
 }

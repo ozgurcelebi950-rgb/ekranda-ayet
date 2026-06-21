@@ -307,7 +307,7 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "2 saatte bir otomatik güncelleme: ${if (autoUpdateEnabled) "Açık" else "Kapalı"}",
+                            text = "Saatte bir otomatik güncelleme: ${if (autoUpdateEnabled) "Açık" else "Kapalı"}",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
