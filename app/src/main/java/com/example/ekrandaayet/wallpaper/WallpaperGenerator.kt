@@ -97,6 +97,7 @@ class WallpaperGenerator(private val context: Context) {
     private fun createVerseTextLayouts(
         verse: Verse,
         showArabic: Boolean,
+        turkishTextFont: TurkishTextFont,
         textWidth: Int,
         baseWidth: Int,
         height: Int,
@@ -105,7 +106,7 @@ class WallpaperGenerator(private val context: Context) {
         val translationPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#EEEEEE")
             textSize = baseWidth * 0.045f * scale
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            typeface = turkishTextFont.toTypeface()
         }
 
         val arabicPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -149,7 +150,8 @@ class WallpaperGenerator(private val context: Context) {
 
     fun generateWallpaper(
         verse: Verse,
-        showArabic: Boolean
+        showArabic: Boolean,
+        turkishTextFontValue: String
     ): Bitmap {
         android.util.Log.d("WallpaperGenerator", "generateWallpaper baslatildi. Ayet ID: ${verse.id}, showArabic: $showArabic, Arapca Metin: ${verse.arabic}")
         
@@ -192,9 +194,9 @@ class WallpaperGenerator(private val context: Context) {
             bgBitmap.recycle()
         }
 
-        // 4. Draw dark overlay for readability
+        // 4. Draw a subtle dark overlay for readability while preserving the selected background
         val overlayPaint = Paint().apply {
-            color = Color.parseColor("#A6000000") // 65% opacity black overlay
+            color = Color.parseColor("#4D000000") // 30% opacity black overlay
             style = Paint.Style.FILL
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), overlayPaint)
@@ -204,10 +206,11 @@ class WallpaperGenerator(private val context: Context) {
         val textWidth = width - (padding * 2)
         val maxTextBlockHeight = (height * 0.42f).toInt()
         var textScale = 1f
-        var layouts = createVerseTextLayouts(verse, showArabic, textWidth, width, height, textScale)
+        val turkishTextFont = TurkishTextFont.fromPreference(turkishTextFontValue)
+        var layouts = createVerseTextLayouts(verse, showArabic, turkishTextFont, textWidth, width, height, textScale)
         while (layouts.totalHeight > maxTextBlockHeight && textScale > 0.72f) {
             textScale -= 0.04f
-            layouts = createVerseTextLayouts(verse, showArabic, textWidth, width, height, textScale)
+            layouts = createVerseTextLayouts(verse, showArabic, turkishTextFont, textWidth, width, height, textScale)
         }
 
         // Middle-bottom zone: start at height * 0.45 (below typical lock screen clock)

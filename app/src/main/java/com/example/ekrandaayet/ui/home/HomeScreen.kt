@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -40,6 +41,10 @@ fun HomeScreen(
     val favoriteIds by viewModel.favoriteIds.collectAsState()
     val autoUpdateEnabled by viewModel.autoUpdateEnabled.collectAsState()
     val isApplying by viewModel.isApplyingWallpaper.collectAsState()
+    val isLightTheme = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val verseCardColor = if (isLightTheme) Color(0xFFFFF9ED) else MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+    val verseTextColor = if (isLightTheme) Color(0xFF251C14) else MaterialTheme.colorScheme.onSurface
+    val verseInfoColor = if (isLightTheme) Color(0xFF493625) else MaterialTheme.colorScheme.onSurfaceVariant
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -78,7 +83,7 @@ fun HomeScreen(
                             .padding(vertical = 12.dp),
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                            containerColor = verseCardColor
                         ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
@@ -95,7 +100,7 @@ fun HomeScreen(
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center,
                                 lineHeight = 26.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = verseTextColor,
                                 modifier = Modifier.padding(bottom = 16.dp)
                             )
 
@@ -125,7 +130,7 @@ fun HomeScreen(
                                 text = "${verse.surah} Suresi, ${verse.verseNumber}. Ayet",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = verseInfoColor
                             )
 
                             Spacer(modifier = Modifier.height(4.dp))
@@ -134,7 +139,7 @@ fun HomeScreen(
                                 text = verse.translator,
                                 fontSize = 12.sp,
                                 fontStyle = FontStyle.Italic,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                                color = verseInfoColor
                             )
                         }
                     }
@@ -176,6 +181,7 @@ fun HomeScreen(
                         // Change / Next Verse Button
                         Button(
                             onClick = { viewModel.showNextVerse() },
+                            enabled = !isApplying,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.FileOutputStream
 
@@ -58,8 +59,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val showArabic: StateFlow<Boolean> = userPreferences.showArabicFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    val theme: StateFlow<String> = userPreferences.themeFlow
-        .stateIn(viewModelScope, SharingStarted.Eagerly, "system")
+    val turkishTextFont: StateFlow<String> = userPreferences.turkishTextFontFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, "modern")
 
     val onboardingCompleted: StateFlow<Boolean> = userPreferences.onboardingCompletedFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -269,13 +270,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun applyVerseToLockScreen(verse: Verse) {
         viewModelScope.launch {
             _isApplyingWallpaper.value = true
-            val success = applyWallpaperInternal(verse, showArabic.value)
-            _isApplyingWallpaper.value = false
-            if (success) {
-                userPreferences.setLastVerseId(verse.id)
-                _uiEvent.emit("Kilit ekranı başarıyla güncellendi!")
-            } else {
-                _uiEvent.emit("Mevcut kilit ekranı arka planı okunamadığı için arka planınız değiştirilmedi.")
+            try {
+                val success = withTimeoutOrNull(20_000) {
+                    applyWallpaperInternal(verse, showArabic.value)
+                }
+                if (success == true) {
+                    userPreferences.setLastVerseId(verse.id)
+                    _uiEvent.emit("Kilit ekranı başarıyla güncellendi!")
+                } else {
+                    _uiEvent.emit("Kilit ekranı güncellenemedi. Lütfen tekrar deneyin.")
+                }
+            } finally {
+                _isApplyingWallpaper.value = false
             }
         }
     }
@@ -307,6 +313,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setReadyUserBackground(drawableResId: Int) {
+        viewModelScope.launch {
+            _isApplyingWallpaper.value = true
+            val saved = saveReadyBackground(drawableResId)
+            val activeVerse = currentVerse.value ?: repository.getNextSequentialVerse(-1)
+            val applied = saved && applyWallpaperInternal(activeVerse, showArabic.value)
+            _isApplyingWallpaper.value = false
+
+            if (applied) {
+                _uiEvent.emit("Hazır arka plan kilit ekranına uygulandı!")
+            } else {
+                _uiEvent.emit("Hazır arka plan kaydedilemedi veya kilit ekranına uygulanamadı.")
+            }
+        }
+    }
+
     /**
      * Toggle show Arabic text
      */
@@ -331,18 +353,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /**
-     * Change theme settings ("light", "dark", "system")
-     */
-    fun setTheme(themeVal: String) {
+    fun setTurkishTextFont(font: String) {
         viewModelScope.launch {
-            userPreferences.setTheme(themeVal)
-            val msg = when (themeVal) {
-                "light" -> "Açık tema seçildi."
-                "dark" -> "Koyu tema seçildi."
-                else -> "Sistem teması seçildi."
+            userPreferences.setTurkishTextFont(font)
+            val verse = currentVerse.value
+            if (verse != null) {
+                _isApplyingWallpaper.value = true
+                val success = applyWallpaperInternal(verse, showArabic.value)
+                _isApplyingWallpaper.value = false
+                if (success) {
+                    userPreferences.setLastVerseId(verse.id)
+                    _uiEvent.emit("Yazı tipi kilit ekranına uygulandı.")
+                } else {
+                    _uiEvent.emit("Yazı tipi kaydedildi; kilit ekranı güncellenemedi.")
+                }
             }
-            _uiEvent.emit(msg)
         }
     }
 
@@ -365,7 +390,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return withContext(Dispatchers.IO) {
             try {
                 Log.d("MainViewModel", "Duvar kagidi bitmapi uretiliyor...")
-                val bitmap = wallpaperGenerator.generateWallpaper(verse, showArb)
+                val turkishTextFont = userPreferences.turkishTextFontFlow.first()
+                val bitmap = wallpaperGenerator.generateWallpaper(verse, showArb, turkishTextFont)
                 Log.d("MainViewModel", "Duvar kagidi bitmapi uretildi. Genislik: ${bitmap.width}, Yukseklik: ${bitmap.height}")
                 
                 Log.d("MainViewModel", "Kilit ekranina uygulaniyor...")
@@ -480,7 +506,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun getPreviewBitmap(verse: Verse): Bitmap? {
         return withContext(Dispatchers.IO) {
             try {
-                wallpaperGenerator.generateWallpaper(verse, showArabic.value)
+                wallpaperGenerator.generateWallpaper(verse, showArabic.value, turkishTextFont.value)
             } catch (e: MissingWallpaperBackgroundException) {
                 Log.w("MainViewModel", "On izleme icin mevcut arka plan bulunamadi.", e)
                 null

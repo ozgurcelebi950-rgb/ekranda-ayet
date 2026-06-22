@@ -35,8 +35,9 @@ object WallpaperChangeHandler {
         } ?: repository.getNextSequentialVerse(preferences.lastVerseIdFlow.first())
 
         val showArabic = preferences.showArabicFlow.first()
+        val turkishTextFont = preferences.turkishTextFontFlow.first()
         val bitmap = try {
-            WallpaperGenerator(appContext).generateWallpaper(verse, showArabic)
+            WallpaperGenerator(appContext).generateWallpaper(verse, showArabic, turkishTextFont)
         } catch (e: MissingWallpaperBackgroundException) {
             Log.w("WallpaperChangeHandler", "Kaydedilen arka plan yuklenemedi. Islem durduruldu.", e)
             return ListenableWorker.Result.success()

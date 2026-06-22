@@ -13,18 +13,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = LanternGold,
-    secondary = MosqueTeal,
-    tertiary = MosqueMist,
-    background = Color(0xFF111714),
-    surface = Color(0xFF18211D),
-    surfaceVariant = Color(0xFF26352F),
-    onPrimary = Color(0xFF23180B),
-    onSecondary = Color.White,
-    onTertiary = Color(0xFF15211D),
-    onBackground = Color(0xFFF7F0E4),
-    onSurface = Color(0xFFF7F0E4),
-    onSurfaceVariant = Color(0xFFD8CDBE)
+    primary = Color(0xFFFFD48A),
+    secondary = Color(0xFF73C8BC),
+    tertiary = Color(0xFFEAF5E7),
+    background = Color(0xFF0D1411),
+    surface = Color(0xFF17221D),
+    surfaceVariant = Color(0xFF2A3A32),
+    onPrimary = Color(0xFF2A1A06),
+    onSecondary = Color(0xFF08201C),
+    onTertiary = Color(0xFF122019),
+    onBackground = Color(0xFFFFF9F1),
+    onSurface = Color(0xFFFFF9F1),
+    onSurfaceVariant = Color(0xFFF1E9DE)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -40,12 +40,12 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = Color.White,
     onSecondary = Color.White,
     onTertiary = Color(0xFF2A1C08),
-    onBackground = InkBrown,
-    onSurface = InkBrown,
-    onSurfaceVariant = SoftTaupe,
-    onPrimaryContainer = MosqueDeepTeal,
-    onSecondaryContainer = InkBrown,
-    onTertiaryContainer = InkBrown
+    onBackground = Color(0xFF2A2119),
+    onSurface = Color(0xFF2A2119),
+    onSurfaceVariant = Color(0xFF3E3023),
+    onPrimaryContainer = Color(0xFF123F3D),
+    onSecondaryContainer = Color(0xFF2A2119),
+    onTertiaryContainer = Color(0xFF2A2119)
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),

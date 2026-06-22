@@ -59,6 +59,7 @@ class DailyWallpaperWorker(
             // 1. Get user preferences
             val lastVerseId = preferences.lastVerseIdFlow.first()
             val showArabic = preferences.showArabicFlow.first()
+            val turkishTextFont = preferences.turkishTextFontFlow.first()
 
             // 2. Select next sequential verse
             val newVerse = try {
@@ -71,7 +72,7 @@ class DailyWallpaperWorker(
             // 3. Generate wallpaper bitmap
             val generator = WallpaperGenerator(applicationContext)
             val bitmap = try {
-                generator.generateWallpaper(newVerse, showArabic)
+                generator.generateWallpaper(newVerse, showArabic, turkishTextFont)
             } catch (e: MissingWallpaperBackgroundException) {
                 Log.w("DailyWallpaperWorker", "Mevcut arka plan okunamadigi icin kilit ekrani degistirilmedi.", e)
                 return Result.success()

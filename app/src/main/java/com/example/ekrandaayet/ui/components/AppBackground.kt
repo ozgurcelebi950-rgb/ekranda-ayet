@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.example.ekrandaayet.R
@@ -19,24 +20,37 @@ fun AppBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isLightTheme = colorScheme.background.luminance() > 0.5f
+    val imageAlpha = if (isLightTheme) 0.16f else 0.85f
+    val overlayColors = if (isLightTheme) {
+        listOf(
+            colorScheme.background.copy(alpha = 0.92f),
+            colorScheme.surface.copy(alpha = 0.88f),
+            colorScheme.background.copy(alpha = 0.94f)
+        )
+    } else {
+        listOf(
+            colorScheme.background.copy(alpha = 0.35f),
+            Color(0xFFEAF3EB).copy(alpha = 0.25f),
+            colorScheme.background.copy(alpha = 0.40f)
+        )
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         Image(
             painter = painterResource(R.drawable.app_page_background),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            alpha = 0.85f
+            alpha = imageAlpha
         )
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.background.copy(alpha = 0.35f),
-                            Color(0xFFEAF3EB).copy(alpha = 0.25f),
-                            MaterialTheme.colorScheme.background.copy(alpha = 0.40f)
-                        )
+                        colors = overlayColors
                     )
                 )
         )

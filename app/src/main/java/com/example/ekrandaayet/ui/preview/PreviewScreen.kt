@@ -33,6 +33,7 @@ fun PreviewScreen(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val showArabic by viewModel.showArabic.collectAsState()
+    val turkishTextFont by viewModel.turkishTextFont.collectAsState()
     val currentVerse by viewModel.currentVerse.collectAsState()
     val isApplying by viewModel.isApplyingWallpaper.collectAsState()
     
@@ -41,8 +42,8 @@ fun PreviewScreen(
 
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
 
-    // Re-generate preview bitmap when verse or showArabic changes
-    LaunchedEffect(verse, showArabic) {
+    // Re-generate preview bitmap when the verse, Arabic visibility, or text font changes
+    LaunchedEffect(verse, showArabic, turkishTextFont) {
         verse?.let {
             previewBitmap = viewModel.getPreviewBitmap(it)
         }
