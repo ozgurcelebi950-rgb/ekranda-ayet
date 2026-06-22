@@ -15,12 +15,13 @@ class UserPreferences(private val context: Context) {
         private val KEY_AUTO_UPDATE = booleanPreferencesKey("auto_update")
         private val KEY_SHOW_ARABIC = booleanPreferencesKey("show_arabic")
         private val KEY_BG_INDEX = intPreferencesKey("bg_index")
-        private val KEY_THEME = stringPreferencesKey("theme")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         private val KEY_LAST_VERSE_ID = intPreferencesKey("last_verse_id")
         private val KEY_CURRENT_VERSE_ID = intPreferencesKey("current_verse_id")
         private val KEY_LAST_APPLIED_WALLPAPER_ID = intPreferencesKey("last_applied_wallpaper_id")
         private val KEY_CACHED_WALLPAPER_ID = intPreferencesKey("cached_wallpaper_id")
+        private val KEY_WALLPAPER_READ_WARNING_SHOWN = booleanPreferencesKey("wallpaper_read_warning_shown")
+        private val KEY_TURKISH_TEXT_FONT = stringPreferencesKey("turkish_text_font")
     }
 
     // Default values: auto update = true, show arabic = true, bg index = 1, theme = "system", onboarding = false
@@ -34,10 +35,6 @@ class UserPreferences(private val context: Context) {
 
     val bgIndexFlow: Flow<Int> = context.dataStore.data.map { preferences ->
         preferences[KEY_BG_INDEX] ?: 1
-    }
-
-    val themeFlow: Flow<String> = context.dataStore.data.map { preferences ->
-        preferences[KEY_THEME] ?: "system"
     }
 
     val onboardingCompletedFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -60,6 +57,14 @@ class UserPreferences(private val context: Context) {
         preferences[KEY_CACHED_WALLPAPER_ID] ?: -1
     }
 
+    val wallpaperReadWarningShownFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_WALLPAPER_READ_WARNING_SHOWN] ?: false
+    }
+
+    val turkishTextFontFlow: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[KEY_TURKISH_TEXT_FONT] ?: "modern"
+    }
+
     suspend fun setAutoUpdate(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[KEY_AUTO_UPDATE] = enabled
@@ -75,12 +80,6 @@ class UserPreferences(private val context: Context) {
     suspend fun setBgIndex(index: Int) {
         context.dataStore.edit { preferences ->
             preferences[KEY_BG_INDEX] = index
-        }
-    }
-
-    suspend fun setTheme(theme: String) {
-        context.dataStore.edit { preferences ->
-            preferences[KEY_THEME] = theme
         }
     }
 
@@ -111,6 +110,18 @@ class UserPreferences(private val context: Context) {
     suspend fun setCachedWallpaperId(id: Int) {
         context.dataStore.edit { preferences ->
             preferences[KEY_CACHED_WALLPAPER_ID] = id
+        }
+    }
+
+    suspend fun setWallpaperReadWarningShown(shown: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_WALLPAPER_READ_WARNING_SHOWN] = shown
+        }
+    }
+
+    suspend fun setTurkishTextFont(font: String) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_TURKISH_TEXT_FONT] = font
         }
     }
 }

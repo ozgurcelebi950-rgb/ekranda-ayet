@@ -39,17 +39,27 @@ class DailyWallpaperWorker(
                 currentWallpaperId != lastAppliedWallpaperId
 
             if (userChangedLockWallpaper) {
-                Log.d("DailyWallpaperWorker", "Kullanici kilit ekrani arka planini degistirmis. Yeni arka plan kaydedilip siradaki ayet uygulanacak.")
+                Log.d("DailyWallpaperWorker", "Kullanici kilit ekrani arka planini degistirmis. Yeni arka plan kaydedilmeye calisiliyor.")
                 val saved = helper.readAndSaveCurrentWallpaper()
                 if (!saved) {
-                    Log.w("DailyWallpaperWorker", "Yeni arka plan okunamadi. Kullanici arka planini bozmamak icin ayet gecisi atlandi.")
-                    return Result.success()
+                    Log.w(
+                        "DailyWallpaperWorker",
+                        "Yeni arka plan okunamadi. Ayet gecisi, uygulamanin kayitli arka planiyla surdurulecek."
+                    )
+                    if (!preferences.wallpaperReadWarningShownFlow.first() &&
+                        WallpaperNotificationHelper(applicationContext).showWallpaperReadWarning()
+                    ) {
+                        preferences.setWallpaperReadWarningShown(true)
+                    }
+                } else {
+                    preferences.setWallpaperReadWarningShown(false)
                 }
             }
 
             // 1. Get user preferences
             val lastVerseId = preferences.lastVerseIdFlow.first()
             val showArabic = preferences.showArabicFlow.first()
+            val turkishTextFont = preferences.turkishTextFontFlow.first()
 
             // 2. Select next sequential verse
             val newVerse = try {
@@ -62,7 +72,7 @@ class DailyWallpaperWorker(
             // 3. Generate wallpaper bitmap
             val generator = WallpaperGenerator(applicationContext)
             val bitmap = try {
-                generator.generateWallpaper(newVerse, showArabic)
+                generator.generateWallpaper(newVerse, showArabic, turkishTextFont)
             } catch (e: MissingWallpaperBackgroundException) {
                 Log.w("DailyWallpaperWorker", "Mevcut arka plan okunamadigi icin kilit ekrani degistirilmedi.", e)
                 return Result.success()

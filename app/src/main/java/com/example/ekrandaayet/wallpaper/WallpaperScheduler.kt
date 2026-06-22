@@ -29,32 +29,16 @@ class WallpaperScheduler(private val context: Context) {
             return ((8 - hour) * 60 - minute).toLong().coerceAtLeast(0)
         }
 
-        if (hour >= 24) {
-            return ((24 - hour + 8) * 60 - minute).toLong().coerceAtLeast(0)
-        }
-
         if (hour >= 23 && minute > 0) {
             return ((24 - hour + 8) * 60 - minute).toLong().coerceAtLeast(0)
         }
 
-        val nextHour = if (minute == 0 && hour % 2 == 0) {
-            hour
-        } else if (hour % 2 == 0) {
-            hour + 2
-        } else {
-            hour + 1
-        }
-
-        return if (nextHour < 24) {
-            ((nextHour - hour) * 60 - minute).toLong().coerceAtLeast(0)
-        } else {
-            ((24 - hour + 8) * 60 - minute).toLong().coerceAtLeast(0)
-        }
+        return if (minute == 0) 0 else (60 - minute).toLong()
     }
 
     /**
      * Schedules the periodic wallpaper update task.
-     * Runs approximately every 2 hours.
+     * Runs approximately every hour.
      */
     fun scheduleWallpaperUpdate() {
         Log.d("WallpaperScheduler", "Otomatik kilit ekranı güncelleme görevi planlanıyor...")
@@ -65,7 +49,7 @@ class WallpaperScheduler(private val context: Context) {
             .build()
 
         val request = PeriodicWorkRequestBuilder<DailyWallpaperWorker>(
-            2, TimeUnit.HOURS // Run once every 2 hours
+            1, TimeUnit.HOURS // Run once every hour
         )
             .setConstraints(constraints)
             .setInitialDelay(calculateInitialDelayMinutes(), TimeUnit.MINUTES)
